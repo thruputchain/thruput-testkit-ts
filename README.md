@@ -20,7 +20,7 @@ npm run build
 npm run example:transfer
 ```
 
-To use it in another project, run `npm pack` and install the resulting tarball. `@thruputchain/client` 0.29 is a peer dependency: testkit uses your project's client, so your app and testkit share one SDK copy.
+To use it in another project, run `npm pack` and install the resulting tarball. `@thruputchain/client` 0.30 is a peer dependency: testkit uses your project's client, so your app and testkit share one SDK copy.
 
 Managed local nodes require Linux, `ps` from procps, and Thruput CLI **0.48.0** or newer on PATH:
 
@@ -74,7 +74,7 @@ await withLocalScenario(
 );
 ```
 
-This example also needs `@thruputchain/protocol@0.20.0`, included in this checkout. Amounts are raw native-token units. Account storage consumes part of the initial allocation. Seeded accounts are repeatable test identities for disposable nodes.
+This example also needs `@thruputchain/protocol@0.21.0`, included in this checkout. Amounts are raw native-token units. Account storage consumes part of the initial allocation. Seeded accounts are repeatable test identities for disposable nodes.
 
 Actors expose `deploy`, `call`, and `submit`, plus their ordinary SDK `wallet`. On networks with a faucet, `fund` requests funds once and records the request in the run report. `scenario.view` waits for state that includes preceding confirmed helper operations, including funding. Generated bindings retain their argument and result types.
 
