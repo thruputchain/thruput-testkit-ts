@@ -12,15 +12,19 @@ Use the SDK directly for individual reads and transactions. Use testkit when you
 
 Requires Node.js 22.12 or later. Development uses Node 24.
 
-The package is not published yet. From this checkout:
+Install it with the client, which is a peer dependency. Testkit uses your project's client, so your app and testkit share one SDK copy:
+
+```sh
+npm install --save-dev @thruputchain/testkit @thruputchain/client@0.30
+```
+
+To run the examples from this checkout:
 
 ```sh
 npm ci
 npm run build
 npm run example:transfer
 ```
-
-To use it in another project, run `npm pack` and install the resulting tarball. `@thruputchain/client` 0.30 is a peer dependency: testkit uses your project's client, so your app and testkit share one SDK copy.
 
 Managed local nodes require Linux, `ps` from procps, and Thruput CLI **0.48.0** or newer on PATH:
 
@@ -29,6 +33,8 @@ cargo install thruput@0.48.0 --locked
 ```
 
 Testkit is qualified with CLI 0.48.0, devnode 0.1.37, and wire format 14.7. Each CLI runs only its own compatible devnode, so testkit uses the devnode that your CLI selects. A newer CLI, or another devnode, runs with a Node.js warning (`THRUPUT_TESTKIT_UNQUALIFIED_CLI`). An older CLI, or a node with another wire-format major version, is rejected. `scenario.local.runtime` reports the versions in use.
+
+The devnode reserves its RAM database at startup, 15 GiB by default. On a smaller machine, such as a GitHub `ubuntu-latest` runner (7 GiB), set `ramDatabaseBytes`, for example `2 ** 30` for 1 GiB, which is enough for most test workflows.
 
 The CLI downloads its devnode once into its normal toolchain cache, so the first startup requires download access. Each node otherwise uses its own private configuration and data directory. The devnode needs native runtime libraries. The tested Linux runtime includes glibc, libstdc++, libgcc, libatomic, jemalloc, Snappy, zlib, bzip2, LZ4, Zstandard, OpenSSL 3, and Brotli. Connecting to an existing network does not require a local CLI or devnode.
 
