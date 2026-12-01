@@ -99,6 +99,13 @@ export interface LocalScenarioOptions<TName extends string = string> {
   readonly signal?: AbortSignal;
   /** Defaults to instant. Manual block production is not supported. */
   readonly blockDriver?: "instant" | "interval";
+  /**
+   * RAM database capacity for the devnode, in bytes. The devnode reserves it
+   * at startup, and its default (15 GiB with devnode 0.1.37) does not fit on
+   * small machines such as GitHub's `ubuntu-latest` runners. 1 GiB is enough for most test
+   * workflows. Defaults to the devnode's own default.
+   */
+  readonly ramDatabaseBytes?: number;
   readonly requiredMethods?: ClusterThruputClientOptions<LocalCluster>["requiredMethods"];
   readonly onSigned?: ScenarioOptions<LocalCluster, TName>["onSigned"];
 }
@@ -142,6 +149,12 @@ export async function createLocalScenario<TName extends string>(
   const blockDriver = options.blockDriver ?? "instant";
   if (blockDriver !== "instant" && blockDriver !== "interval")
     throw new Error(`Unsupported block driver: ${blockDriver}`);
+  const ramDatabaseBytes = options.ramDatabaseBytes;
+  if (
+    ramDatabaseBytes !== undefined &&
+    (!Number.isSafeInteger(ramDatabaseBytes) || ramDatabaseBytes <= 0)
+  )
+    throw new Error("ramDatabaseBytes must be a positive safe integer");
   const timeout = options.startupTimeoutMs ?? 120_000;
   if (!Number.isSafeInteger(timeout) || timeout <= 0 || timeout > 2147483647)
     throw new Error("startupTimeoutMs must be a positive timer duration");
@@ -279,6 +292,9 @@ export async function createLocalScenario<TName extends string>(
           join(directory, "node"),
           "--bootstrap-accounts",
           join(directory, "allocations.json"),
+          ...(ramDatabaseBytes === undefined
+            ? []
+            : ["--ramdb-bytes", String(ramDatabaseBytes)]),
         ],
         "node",
       );

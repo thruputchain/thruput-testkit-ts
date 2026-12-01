@@ -165,6 +165,26 @@ it.skipIf(process.platform !== "linux")(
   15000,
 );
 
+it.skipIf(process.platform !== "linux")(
+  "passes the RAM database size to the node only when it is set",
+  async () => {
+    const args = async (ramDatabaseBytes?: number) => {
+      const fixture = await createLocalScenario({
+        ...(await config()),
+        ...(ramDatabaseBytes === undefined ? {} : { ramDatabaseBytes }),
+      });
+      await fixture.close();
+      return JSON.parse(
+        await readFile(join(fixture.local.directory, "node-args.json"), "utf8"),
+      ) as string[];
+    };
+    const sized = await args(2 ** 30);
+    expect(sized[sized.indexOf("--ramdb-bytes") + 1]).toBe("1073741824");
+    expect(await args()).not.toContain("--ramdb-bytes");
+  },
+  15000,
+);
+
 it("rejects unsupported platforms and controls clearly", async () => {
   const options = { seed: "seed", accounts: {} };
   vi.stubGlobal("process", { ...process, platform: "win32" });
@@ -173,10 +193,14 @@ it("rejects unsupported platforms and controls clearly", async () => {
   } finally {
     vi.unstubAllGlobals();
   }
-  if (process.platform === "linux")
+  if (process.platform !== "linux") return;
+  await expect(
+    createLocalScenario({ ...options, blockDriver: "manual" as "instant" }),
+  ).rejects.toThrow("Unsupported block driver");
+  for (const ramDatabaseBytes of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])
     await expect(
-      createLocalScenario({ ...options, blockDriver: "manual" as "instant" }),
-    ).rejects.toThrow("Unsupported block driver");
+      createLocalScenario({ ...options, ramDatabaseBytes }),
+    ).rejects.toThrow("ramDatabaseBytes");
 });
 
 it("keeps public runtime pins aligned with integration qualification", async () => {
