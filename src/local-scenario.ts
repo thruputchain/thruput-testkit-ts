@@ -101,8 +101,8 @@ export interface LocalScenarioOptions<TName extends string = string> {
   readonly blockDriver?: "instant" | "interval";
   /**
    * RAM database capacity for the devnode, in bytes. The devnode reserves it
-   * at startup, and its default (15 GiB) does not fit on small machines such
-   * as GitHub's `ubuntu-latest` runners. 1 GiB is enough for most test
+   * at startup, and its default (15 GiB with devnode 0.1.37) does not fit on
+   * small machines such as GitHub's `ubuntu-latest` runners. 1 GiB is enough for most test
    * workflows. Defaults to the devnode's own default.
    */
   readonly ramDatabaseBytes?: number;

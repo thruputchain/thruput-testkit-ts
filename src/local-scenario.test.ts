@@ -179,10 +179,7 @@ it.skipIf(process.platform !== "linux")(
       ) as string[];
     };
     const sized = await args(2 ** 30);
-    expect(sized.slice(sized.indexOf("--ramdb-bytes"))).toEqual([
-      "--ramdb-bytes",
-      "1073741824",
-    ]);
+    expect(sized[sized.indexOf("--ramdb-bytes") + 1]).toBe("1073741824");
     expect(await args()).not.toContain("--ramdb-bytes");
   },
   15000,
