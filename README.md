@@ -28,15 +28,15 @@ npm run build
 npm run example:transfer
 ```
 
-Managed local nodes require Linux, `ps` from procps, and Thruput CLI **0.48.0** or newer on PATH:
+Managed local nodes require Linux, `ps` from procps, and Thruput CLI **0.49.0** or newer on PATH:
 
 ```sh
-cargo install thruput@0.48.0 --locked
+cargo install thruput@0.49.0 --locked
 ```
 
-Testkit is qualified with CLI 0.48.0, devnode 0.1.37, and wire format 14.7. Each CLI runs only its own compatible devnode, so testkit uses the devnode that your CLI selects. A newer CLI, or another devnode, runs with a Node.js warning (`THRUPUT_TESTKIT_UNQUALIFIED_CLI`). An older CLI, or a node with another wire-format major version, is rejected. `scenario.local.runtime` reports the versions in use.
+Testkit is qualified with CLI 0.49.0, devnode 0.1.38-rc.2, and wire format 14.8. Each CLI runs only its own compatible devnode, so testkit uses the devnode that your CLI selects. A newer CLI, or another devnode, runs with a Node.js warning (`THRUPUT_TESTKIT_UNQUALIFIED_CLI`). An older CLI, or a node with another wire-format major version, is rejected. `scenario.local.runtime` reports the versions in use.
 
-The devnode reserves its RAM database at startup: 15 GiB by default with devnode 0.1.37. On a smaller machine, such as a GitHub `ubuntu-latest` runner (7 GiB), set `ramDatabaseBytes`, for example `2 ** 30` for 1 GiB, which is enough for most test workflows.
+The devnode reserves its RAM database at startup: 15 GiB by default with devnode 0.1.38-rc.2. On a smaller machine, such as a GitHub `ubuntu-latest` runner (7 GiB), set `ramDatabaseBytes`, for example `2 ** 30` for 1 GiB, which is enough for most test workflows.
 
 The CLI downloads its devnode once into its normal toolchain cache, so the first startup requires download access. Each node otherwise uses its own private configuration and data directory. The devnode needs native runtime libraries. The tested Linux runtime includes glibc, libstdc++, libgcc, libatomic, jemalloc, Snappy, zlib, bzip2, LZ4, Zstandard, OpenSSL 3, and Brotli. Connecting to an existing network does not require a local CLI or devnode.
 
@@ -82,7 +82,7 @@ await withLocalScenario(
 );
 ```
 
-This example also needs `@thruputchain/protocol@0.21.0`, the version that client 0.30 uses. Amounts are raw native-token units. Account storage consumes part of the initial allocation. Seeded accounts are repeatable test identities for disposable nodes.
+This example also needs `@thruputchain/protocol@0.22.0`, the version that client 0.31 uses. Amounts are raw native-token units. Account storage consumes part of the initial allocation. Seeded accounts are repeatable test identities for disposable nodes.
 
 Actors expose `deploy`, `call`, and `submit`, plus their ordinary SDK `wallet`. On networks with a faucet, `fund` requests funds once and records the request in the run report. `scenario.view` waits for state that includes preceding confirmed helper operations, including funding. Generated bindings retain their argument and result types.
 

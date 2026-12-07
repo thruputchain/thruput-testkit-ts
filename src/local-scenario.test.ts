@@ -18,8 +18,8 @@ vi.mock("./scenario.js", () => ({
     actor: (name: string) => ({ account: options.accounts[name] }),
     client: {
       getVersionInfo: async () => ({
-        implementation: "0.48.0",
-        wireFormat: "14.7.0",
+        implementation: "0.49.0",
+        wireFormat: "14.8.0",
       }),
     },
     close: async () => {},
@@ -34,7 +34,11 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-async function config(mode = "ready", version = "0.48.0", devnode = "0.1.37") {
+async function config(
+  mode = "ready",
+  version = "0.49.0",
+  devnode = "0.1.38-rc.2",
+) {
   const cli = join(root, `cli-${mode}`);
   await writeFile(
     cli,
@@ -230,26 +234,26 @@ it.skipIf(process.platform !== "linux")(
 );
 
 it("accepts the qualified CLI or newer, and rejects older versions", () => {
-  expect(checkCliVersion("thruput 0.48.0 (commit 61ddf183)\n")).toEqual({
-    version: "0.48.0",
+  expect(checkCliVersion("thruput 0.49.0 (commit 054ed67b)\n")).toEqual({
+    version: "0.49.0",
     qualified: true,
   });
   // Patch releases are qualified; newer minor and major versions are not.
-  expect(checkCliVersion("thruput 0.48.3").qualified).toBe(true);
-  expect(checkCliVersion("thruput 0.49.0").qualified).toBe(false);
+  expect(checkCliVersion("thruput 0.49.3").qualified).toBe(true);
+  expect(checkCliVersion("thruput 0.50.0").qualified).toBe(false);
   expect(checkCliVersion("thruput 1.0.0").qualified).toBe(false);
-  expect(() => checkCliVersion("thruput 0.47.9")).toThrow(
-    "older than the qualified 0.48.0",
+  expect(() => checkCliVersion("thruput 0.48.9")).toThrow(
+    "older than the qualified 0.49.0",
   );
-  expect(() => checkCliVersion("hogd 0.48.0")).toThrow("Unrecognized");
+  expect(() => checkCliVersion("hogd 0.49.0")).toThrow("Unrecognized");
 });
 
 it("reads the CLI's devnode and checks the wire-format major version", () => {
   expect(
     parseDefaultDevnode(
-      JSON.stringify({ ok: true, data: { defaultVersion: "0.1.37" } }),
+      JSON.stringify({ ok: true, data: { defaultVersion: "0.1.38-rc.2" } }),
     ),
-  ).toBe("0.1.37");
+  ).toBe("0.1.38-rc.2");
   expect(() => parseDefaultDevnode(JSON.stringify({ ok: false }))).toThrow(
     "default devnode",
   );
