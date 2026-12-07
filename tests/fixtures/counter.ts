@@ -89,7 +89,7 @@ export const spec: __gh_client_contract.ContractSpec = {
       name: __gh_s("Counter"),
       vers: __gh_s("0.1.0"),
       throws: [
-        { selector: 0xeb2cf72be75a4c62n, ty: { v: __gh_contract_spec.ContractTypeKind.Named, named: { crate_name: __gh_s("counter"), major: __gh_s("0.1"), module_path: __gh_s("counter::implementation"), declared: __gh_s("CounterError") } } },
+        { selector: 0xeb2cf72be75a4c62n, ty: { v: __gh_contract_spec.ContractTypeKind.Named, named: { name: { crate_name: __gh_s("counter"), major: __gh_s("0.1"), module_path: __gh_s("counter::implementation"), declared: __gh_s("CounterError") }, args: [] } } },
       ],
       methods: [
         {
