@@ -10,7 +10,7 @@ import {
   sha256Hash,
   type Transport,
 } from "@thruputchain/client";
-import { ERC20 } from "@thruputchain/client/contracts";
+import { Token } from "@thruputchain/client/contracts";
 import { NATIVE_TOKEN_ADDRESS } from "@thruputchain/protocol";
 import { createScenario, withScenario, type Scenario } from "./index.js";
 
@@ -183,7 +183,7 @@ describe("attached scenarios", () => {
       async (scenario) => {
         const alice = scenario.actor("alice");
         const operation = alice.wallet.executeAndWait({
-          invocation: ERC20.v0_1.transfer.invocation(
+          invocation: Token.v0_1.transfer.invocation(
             NATIVE_TOKEN_ADDRESS,
             gasAmount(500_000n),
             {

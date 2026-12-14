@@ -12,7 +12,7 @@ import {
   isThruputError,
   toBase58,
 } from "@thruputchain/client";
-import { ERC20 } from "@thruputchain/client/contracts";
+import { Token } from "@thruputchain/client/contracts";
 import { NATIVE_TOKEN_ADDRESS } from "@thruputchain/protocol";
 import {
   withLocalScenario,
@@ -61,7 +61,7 @@ test(
             // submit does not wait, so a lost response leaves the outcome unknown.
             await attached.run.step("transfer", () =>
               attached.actor("alice").submit([
-                ERC20.v0_1.transfer.call({
+                Token.v0_1.transfer.call({
                   address: NATIVE_TOKEN_ADDRESS,
                   gasLimit: gasAmount(500_000n),
                   args: {

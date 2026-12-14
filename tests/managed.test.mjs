@@ -7,7 +7,7 @@ import {
   sha256Hash,
   gasAmount,
 } from "@thruputchain/client";
-import { ERC20 } from "@thruputchain/client/contracts";
+import { Token } from "@thruputchain/client/contracts";
 import { NATIVE_TOKEN_ADDRESS } from "@thruputchain/protocol";
 import { createLocalScenario, createScenario } from "@thruputchain/testkit";
 
@@ -57,7 +57,7 @@ test(
           ).split("\n")[0],
         );
         assert.equal(report.data.bootstrapAccounts.length, 3);
-        const balance = await ERC20.v0_1.getBalanceOf.view({
+        const balance = await Token.v0_1.getBalanceOf.view({
           client: scenario.client,
           address: NATIVE_TOKEN_ADDRESS,
           args: { addr: scenario.actor("bob").account.address },
@@ -89,7 +89,7 @@ test(
       const result = await alice.wallet.executeCallsAndWait(
         {
           calls: [
-            ERC20.v0_1.transfer.call({
+            Token.v0_1.transfer.call({
               address: NATIVE_TOKEN_ADDRESS,
               gasLimit: gasAmount(500_000n),
               args: {
@@ -104,7 +104,7 @@ test(
       );
       assert.equal(result.values.length, 1);
       // A signed transfer confirms that the derived private seed matches genesis.
-      const untouched = await ERC20.v0_1.getBalanceOf.view({
+      const untouched = await Token.v0_1.getBalanceOf.view({
         client: second.client,
         address: NATIVE_TOKEN_ADDRESS,
         args: { addr: second.actor("bob").account.address },
