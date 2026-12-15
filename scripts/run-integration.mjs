@@ -324,6 +324,10 @@ async function main() {
     {
       ...env,
       THRUPUT_CLI: cli,
+      ...(process.env.THRUPUT_ALLOW_LOCAL_CANDIDATE === "1" &&
+      process.env.THRUPUT_CLIENT_VERSION
+        ? { THRUPUT_CLIENT_VERSION: process.env.THRUPUT_CLIENT_VERSION }
+        : {}),
       THRUPUT_RPC_URL: ready.rpcUrl,
       THRUPUT_RUNTIME_MANIFEST: ready.runtimeManifestPath,
       THRUPUT_EXPECTED_CLI_VERSION: cliVersion,
