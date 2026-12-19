@@ -34,29 +34,77 @@ export const LOCAL_RUNTIME = Object.freeze({
 });
 type LocalCluster = ReturnType<typeof localnet>;
 
+/** SemVer core and prerelease identifiers; build metadata is ignored. */
+type CliVersion = { core: number[]; prerelease: string[] };
+
+// SemVer forbids leading zeroes in numeric prerelease identifiers, but not in
+// build metadata.
+const PRERELEASE_ID = String.raw`(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)`;
+const CLI_VERSION = new RegExp(
+  String.raw`^thruput (0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)` +
+    String.raw`(?:-(${PRERELEASE_ID}(?:\.${PRERELEASE_ID})*))?` +
+    String.raw`(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\s|$)`,
+);
+
+function parseVersion(version: string): CliVersion {
+  const [core, prerelease] = version.split(/-(.*)/s, 2);
+  return {
+    core: core!.split(".").map(Number),
+    prerelease: prerelease ? prerelease.split(".") : [],
+  };
+}
+
+/** Orders two versions by SemVer precedence. A release sorts above its prereleases. */
+function compareVersions(a: CliVersion, b: CliVersion): number {
+  const core = a.core
+    .map((value, index) => value - b.core[index]!)
+    .find(Boolean);
+  if (core) return core;
+  if (!a.prerelease.length || !b.prerelease.length)
+    return b.prerelease.length - a.prerelease.length;
+  for (let i = 0; i < Math.min(a.prerelease.length, b.prerelease.length); i++) {
+    const x = a.prerelease[i]!;
+    const y = b.prerelease[i]!;
+    if (x === y) continue;
+    const xNumeric = /^\d+$/.test(x);
+    const yNumeric = /^\d+$/.test(y);
+    if (xNumeric && yNumeric) return Number(x) - Number(y);
+    // Numeric identifiers sort below alphanumeric ones.
+    if (xNumeric !== yNumeric) return xNumeric ? -1 : 1;
+    return x < y ? -1 : 1;
+  }
+  return a.prerelease.length - b.prerelease.length;
+}
+
 /**
- * Accept the qualified CLI or a newer one. Patch releases are treated as
- * qualified; newer minor or major versions run with a warning.
+ * Accept the qualified CLI or a newer one, ordered by SemVer precedence.
+ * Releases with the qualified major and minor version are qualified; a
+ * prerelease is qualified only if it is the pinned version. Other newer
+ * versions run with a warning.
  */
-export function checkCliVersion(output: string): {
+export function checkCliVersion(
+  output: string,
+  qualifiedCli: string = LOCAL_RUNTIME.cli,
+): {
   version: string;
   qualified: boolean;
 } {
-  const match = /^thruput (\d+)\.(\d+)\.(\d+)(?:\s|$)/.exec(output.trim());
+  const match = CLI_VERSION.exec(output.trim());
   if (!match)
     throw new Error(`Unrecognized Thruput CLI version: ${output.trim()}`);
-  const version = `${match[1]}.${match[2]}.${match[3]}`;
-  const found = match.slice(1, 4).map(Number);
-  const pinned = LOCAL_RUNTIME.cli.split(".").map(Number);
-  const order =
-    found.map((value, index) => value - pinned[index]!).find(Boolean) ?? 0;
-  if (order < 0)
+  const version = `${match[1]}.${match[2]}.${match[3]}${match[4] ? `-${match[4]}` : ""}`;
+  const found = parseVersion(version);
+  const pinned = parseVersion(qualifiedCli);
+  if (compareVersions(found, pinned) < 0)
     throw new Error(
-      `Thruput CLI ${version} is older than the qualified ${LOCAL_RUNTIME.cli}`,
+      `Thruput CLI ${version} is older than the qualified ${qualifiedCli}`,
     );
   return {
     version,
-    qualified: found[0] === pinned[0] && found[1] === pinned[1],
+    qualified:
+      found.core[0] === pinned.core[0] &&
+      found.core[1] === pinned.core[1] &&
+      (!found.prerelease.length || version === qualifiedCli),
   };
 }
 
