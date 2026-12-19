@@ -6,6 +6,11 @@ case "${DRY_RUN:-true}" in
   *) echo 'DRY_RUN must be true or false' >&2; exit 1 ;;
 esac
 DRY_RUN=${DRY_RUN:-true}
+DIST_TAG=${DIST_TAG-latest}
+case "$DIST_TAG" in
+  latest|next) ;;
+  *) echo 'DIST_TAG must be latest or next' >&2; exit 1 ;;
+esac
 registry=https://registry.npmjs.org
 npm_args=(--registry="$registry" --@thruputchain:registry="$registry")
 version=$(jq -er .version package.json)
@@ -32,7 +37,7 @@ integrity=$(jq -er '.[0].integrity' "$artifacts/pack.json")
 status=$(curl --silent --show-error --output "$artifacts/registry.json" --write-out '%{http_code}' "$registry/$name/$version")
 case "$status" in
   404)
-    args=("$tarball" --access public --tag latest)
+    args=("$tarball" --access public --tag "$DIST_TAG")
     if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
     npm "${npm_args[@]}" publish "${args[@]}"
     ;;

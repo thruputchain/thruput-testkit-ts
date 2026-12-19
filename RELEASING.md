@@ -14,8 +14,10 @@ or tag.
    first when the release targets a new runtime.
 3. Bump `version` in `package.json` and `package-lock.json` in a pull request
    titled for the release. Merge it to `main`.
-4. Run the workflow with `dry_run: true` and review the packed contents.
-5. After explicit release approval, run it with `dry_run: false`.
+4. Run the workflow with `dry_run: true`. Select `dist_tag: next` to leave
+   the default install unchanged, or `latest` (the default) to update it.
+   Check the packed contents and the tag in the npm output.
+5. After explicit release approval, run it with `dry_run: false` and the same tag.
 
 Versions are immutable on npm. Never reuse a version number.
 
@@ -31,4 +33,4 @@ not prove npm scope ownership or token permissions.
 Publication creates `npm-v<version>` at the tested commit. A retry skips an
 existing npm version only if its tarball integrity matches the local package
 exactly. Different contents, or a tag at another commit, stop the release. Retry
-from the same commit.
+from the same commit. A retry does not move npm tags for an existing version.
