@@ -269,8 +269,39 @@ it("orders prerelease CLIs by SemVer precedence", () => {
     "thruput 0.50.0+",
     "thruput 0.050.0",
     "thruput 0.50",
+    "thruput 0.50.0-rc.01",
+    "thruput 0.50.0-00",
   ])
     expect(() => checkCliVersion(malformed)).toThrow("Unrecognized");
+  // Build metadata may have leading zeroes; alphanumeric identifiers may too.
+  expect(checkCliVersion("thruput 0.49.0+build.01").version).toBe("0.49.0");
+  expect(checkCliVersion("thruput 0.50.0-0rc.1").version).toBe("0.50.0-0rc.1");
+});
+
+it("orders against a prerelease pin and qualifies only that prerelease", () => {
+  const pin = "0.50.0-rc.2";
+  const check = (version: string) => checkCliVersion(`thruput ${version}`, pin);
+  expect(check("0.50.0-rc.2")).toEqual({
+    version: "0.50.0-rc.2",
+    qualified: true,
+  });
+  // Numeric identifiers compare as numbers, not text.
+  expect(check("0.50.0-rc.10").qualified).toBe(false);
+  expect(() => check("0.50.0-rc.1")).toThrow(
+    "Thruput CLI 0.50.0-rc.1 is older than the qualified 0.50.0-rc.2",
+  );
+  // A shorter matching prefix sorts first.
+  expect(() => check("0.50.0-rc")).toThrow("older than the qualified");
+  expect(check("0.50.0-rc.2.1").qualified).toBe(false);
+  // Numeric identifiers sort below alphanumeric ones; text compares in ASCII order.
+  expect(() => check("0.50.0-1")).toThrow("older than the qualified");
+  expect(() => check("0.50.0-beta.9")).toThrow("older than the qualified");
+  expect(check("0.50.0-rc.x").qualified).toBe(false);
+  expect(check("0.50.0-rd.1").qualified).toBe(false);
+  // The release outranks its prereleases and is qualified.
+  expect(check("0.50.0").qualified).toBe(true);
+  expect(check("0.50.3").qualified).toBe(true);
+  expect(check("0.51.0-rc.1").qualified).toBe(false);
 });
 
 it("reads the CLI's devnode and checks the wire-format major version", () => {

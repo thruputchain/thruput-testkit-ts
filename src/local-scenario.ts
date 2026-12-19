@@ -37,8 +37,14 @@ type LocalCluster = ReturnType<typeof localnet>;
 /** SemVer core and prerelease identifiers; build metadata is ignored. */
 type CliVersion = { core: number[]; prerelease: string[] };
 
-const CLI_VERSION =
-  /^thruput (0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\s|$)/;
+// SemVer forbids leading zeroes in numeric prerelease identifiers, but not in
+// build metadata.
+const PRERELEASE_ID = String.raw`(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)`;
+const CLI_VERSION = new RegExp(
+  String.raw`^thruput (0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)` +
+    String.raw`(?:-(${PRERELEASE_ID}(?:\.${PRERELEASE_ID})*))?` +
+    String.raw`(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\s|$)`,
+);
 
 function parseVersion(version: string): CliVersion {
   const [core, prerelease] = version.split(/-(.*)/s, 2);
@@ -76,7 +82,10 @@ function compareVersions(a: CliVersion, b: CliVersion): number {
  * prerelease is qualified only if it is the pinned version. Other newer
  * versions run with a warning.
  */
-export function checkCliVersion(output: string): {
+export function checkCliVersion(
+  output: string,
+  qualifiedCli: string = LOCAL_RUNTIME.cli,
+): {
   version: string;
   qualified: boolean;
 } {
@@ -85,17 +94,17 @@ export function checkCliVersion(output: string): {
     throw new Error(`Unrecognized Thruput CLI version: ${output.trim()}`);
   const version = `${match[1]}.${match[2]}.${match[3]}${match[4] ? `-${match[4]}` : ""}`;
   const found = parseVersion(version);
-  const pinned = parseVersion(LOCAL_RUNTIME.cli);
+  const pinned = parseVersion(qualifiedCli);
   if (compareVersions(found, pinned) < 0)
     throw new Error(
-      `Thruput CLI ${version} is older than the qualified ${LOCAL_RUNTIME.cli}`,
+      `Thruput CLI ${version} is older than the qualified ${qualifiedCli}`,
     );
   return {
     version,
     qualified:
       found.core[0] === pinned.core[0] &&
       found.core[1] === pinned.core[1] &&
-      (!found.prerelease.length || version === LOCAL_RUNTIME.cli),
+      (!found.prerelease.length || version === qualifiedCli),
   };
 }
 
