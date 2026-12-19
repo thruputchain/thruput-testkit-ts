@@ -248,6 +248,31 @@ it("accepts the qualified CLI or newer, and rejects older versions", () => {
   expect(() => checkCliVersion("hogd 0.49.0")).toThrow("Unrecognized");
 });
 
+it("orders prerelease CLIs by SemVer precedence", () => {
+  expect(checkCliVersion("thruput 0.50.0-rc.1 (commit 7c9e9bfe)")).toEqual({
+    version: "0.50.0-rc.1",
+    qualified: false,
+  });
+  expect(checkCliVersion("thruput 0.49.1-rc.1+build.7").version).toBe(
+    "0.49.1-rc.1",
+  );
+  // A prerelease of a newer patch is newer, but only releases are qualified.
+  expect(checkCliVersion("thruput 0.49.1-rc.1").qualified).toBe(false);
+  expect(checkCliVersion("thruput 0.49.0+build.1").qualified).toBe(true);
+  // A prerelease sorts below its release.
+  expect(() => checkCliVersion("thruput 0.49.0-rc.9")).toThrow(
+    "Thruput CLI 0.49.0-rc.9 is older than the qualified 0.49.0",
+  );
+  for (const malformed of [
+    "thruput 0.50.0-",
+    "thruput 0.50.0-rc..1",
+    "thruput 0.50.0+",
+    "thruput 0.050.0",
+    "thruput 0.50",
+  ])
+    expect(() => checkCliVersion(malformed)).toThrow("Unrecognized");
+});
+
 it("reads the CLI's devnode and checks the wire-format major version", () => {
   expect(
     parseDefaultDevnode(
