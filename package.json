@@ -1,6 +1,6 @@
 {
   "name": "@thruputchain/testkit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Thruput application scenarios for Node.js tests and scripts",
   "type": "module",
   "license": "Apache-2.0",

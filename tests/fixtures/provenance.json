@@ -1,8 +1,8 @@
 {
   "artifact": "counter.rv32a",
-  "sha256": "e75b3eb6cf59bb4891686b637d55ff9a4010a2035ad0536ff18c42db04761db5",
-  "source": "https://github.com/thruputchain/thruput-sdk-ts/blob/ad4f4cb21a27f98449ee5b0b5f03ad5fecc1a5ab/examples/fixtures/counter.rv32a",
+  "sha256": "92f1cbcb67eb9ada87bcd3a70474cdfb29f5ff28c09bd23ec3b381b52b817de0",
+  "source": "https://github.com/thruputchain/thruput-sdk-ts/blob/3ea4972174c0cb573067128f56617e134b512d1c/examples/fixtures/counter.rv32a",
   "license": "Apache-2.0",
-  "bindings": "thruput 0.49.0 codegen ts counter.rv32a -o counter.ts",
+  "bindings": "thruput 0.50.0-rc.1 codegen ts counter.rv32a -o counter.ts",
   "qualification": "Test fixture only. Inherited upstream build provenance is incomplete; this is not a release-qualified application artifact."
 }
