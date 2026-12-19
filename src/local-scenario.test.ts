@@ -18,8 +18,8 @@ vi.mock("./scenario.js", () => ({
     actor: (name: string) => ({ account: options.accounts[name] }),
     client: {
       getVersionInfo: async () => ({
-        implementation: "0.49.0",
-        wireFormat: "14.8.0",
+        implementation: "0.50.0-rc.1",
+        wireFormat: "14.9.0",
       }),
     },
     close: async () => {},
@@ -36,8 +36,8 @@ afterEach(async () => {
 
 async function config(
   mode = "ready",
-  version = "0.49.0",
-  devnode = "0.1.38-rc.2",
+  version = "0.50.0-rc.1",
+  devnode = "0.1.38-rc.4",
 ) {
   const cli = join(root, `cli-${mode}`);
   await writeFile(
@@ -233,34 +233,50 @@ it.skipIf(process.platform !== "linux")(
   },
 );
 
+it("defaults to the pinned CLI", () => {
+  expect(
+    checkCliVersion(`thruput ${LOCAL_RUNTIME.cli} (commit 7c9e9bfe)`),
+  ).toEqual({ version: LOCAL_RUNTIME.cli, qualified: true });
+});
+
 it("accepts the qualified CLI or newer, and rejects older versions", () => {
-  expect(checkCliVersion("thruput 0.49.0 (commit 054ed67b)\n")).toEqual({
+  expect(
+    checkCliVersion("thruput 0.49.0 (commit 054ed67b)\n", "0.49.0"),
+  ).toEqual({
     version: "0.49.0",
     qualified: true,
   });
   // Patch releases are qualified; newer minor and major versions are not.
-  expect(checkCliVersion("thruput 0.49.3").qualified).toBe(true);
-  expect(checkCliVersion("thruput 0.50.0").qualified).toBe(false);
-  expect(checkCliVersion("thruput 1.0.0").qualified).toBe(false);
-  expect(() => checkCliVersion("thruput 0.48.9")).toThrow(
+  expect(checkCliVersion("thruput 0.49.3", "0.49.0").qualified).toBe(true);
+  expect(checkCliVersion("thruput 0.50.0", "0.49.0").qualified).toBe(false);
+  expect(checkCliVersion("thruput 1.0.0", "0.49.0").qualified).toBe(false);
+  expect(() => checkCliVersion("thruput 0.48.9", "0.49.0")).toThrow(
     "older than the qualified 0.49.0",
   );
-  expect(() => checkCliVersion("hogd 0.49.0")).toThrow("Unrecognized");
+  expect(() => checkCliVersion("hogd 0.49.0", "0.49.0")).toThrow(
+    "Unrecognized",
+  );
 });
 
 it("orders prerelease CLIs by SemVer precedence", () => {
-  expect(checkCliVersion("thruput 0.50.0-rc.1 (commit 7c9e9bfe)")).toEqual({
+  expect(
+    checkCliVersion("thruput 0.50.0-rc.1 (commit 7c9e9bfe)", "0.49.0"),
+  ).toEqual({
     version: "0.50.0-rc.1",
     qualified: false,
   });
-  expect(checkCliVersion("thruput 0.49.1-rc.1+build.7").version).toBe(
+  expect(checkCliVersion("thruput 0.49.1-rc.1+build.7", "0.49.0").version).toBe(
     "0.49.1-rc.1",
   );
   // A prerelease of a newer patch is newer, but only releases are qualified.
-  expect(checkCliVersion("thruput 0.49.1-rc.1").qualified).toBe(false);
-  expect(checkCliVersion("thruput 0.49.0+build.1").qualified).toBe(true);
+  expect(checkCliVersion("thruput 0.49.1-rc.1", "0.49.0").qualified).toBe(
+    false,
+  );
+  expect(checkCliVersion("thruput 0.49.0+build.1", "0.49.0").qualified).toBe(
+    true,
+  );
   // A prerelease sorts below its release.
-  expect(() => checkCliVersion("thruput 0.49.0-rc.9")).toThrow(
+  expect(() => checkCliVersion("thruput 0.49.0-rc.9", "0.49.0")).toThrow(
     "Thruput CLI 0.49.0-rc.9 is older than the qualified 0.49.0",
   );
   for (const malformed of [
@@ -272,10 +288,14 @@ it("orders prerelease CLIs by SemVer precedence", () => {
     "thruput 0.50.0-rc.01",
     "thruput 0.50.0-00",
   ])
-    expect(() => checkCliVersion(malformed)).toThrow("Unrecognized");
+    expect(() => checkCliVersion(malformed, "0.49.0")).toThrow("Unrecognized");
   // Build metadata may have leading zeroes; alphanumeric identifiers may too.
-  expect(checkCliVersion("thruput 0.49.0+build.01").version).toBe("0.49.0");
-  expect(checkCliVersion("thruput 0.50.0-0rc.1").version).toBe("0.50.0-0rc.1");
+  expect(checkCliVersion("thruput 0.49.0+build.01", "0.49.0").version).toBe(
+    "0.49.0",
+  );
+  expect(checkCliVersion("thruput 0.50.0-0rc.1", "0.49.0").version).toBe(
+    "0.50.0-0rc.1",
+  );
 });
 
 it("orders against a prerelease pin and qualifies only that prerelease", () => {
@@ -307,9 +327,9 @@ it("orders against a prerelease pin and qualifies only that prerelease", () => {
 it("reads the CLI's devnode and checks the wire-format major version", () => {
   expect(
     parseDefaultDevnode(
-      JSON.stringify({ ok: true, data: { defaultVersion: "0.1.38-rc.2" } }),
+      JSON.stringify({ ok: true, data: { defaultVersion: "0.1.38-rc.4" } }),
     ),
-  ).toBe("0.1.38-rc.2");
+  ).toBe("0.1.38-rc.4");
   expect(() => parseDefaultDevnode(JSON.stringify({ ok: false }))).toThrow(
     "default devnode",
   );
@@ -327,21 +347,21 @@ it.skipIf(process.platform !== "linux")(
       signal: options.network.signal!,
       client: {
         getVersionInfo: async () => ({
-          implementation: "0.49.0",
-          wireFormat: "14.8.0",
+          implementation: "0.50.0",
+          wireFormat: "14.9.0",
         }),
       } as unknown as Awaited<ReturnType<typeof createScenario>>["client"],
       close,
     }));
     try {
       const scenario = await createLocalScenario(
-        await config("ready", "0.49.0", "0.1.38"),
+        await config("ready", "0.50.0", "0.1.38"),
       );
       await scenario.close();
       expect(scenario.local.runtime).toEqual({
-        cli: "0.49.0",
+        cli: "0.50.0",
         devnode: "0.1.38",
-        wireFormat: "14.8.0",
+        wireFormat: "14.9.0",
       });
       // The node runs the CLI's own devnode, not the qualified one.
       const args: string[] = JSON.parse(
@@ -353,7 +373,7 @@ it.skipIf(process.platform !== "linux")(
       expect(args[args.indexOf("--hog-devnode-version") + 1]).toBe("0.1.38");
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining(
-          "CLI 0.49.0 with devnode 0.1.38 is not the qualified",
+          "CLI 0.50.0 with devnode 0.1.38 is not the qualified",
         ),
         { code: "THRUPUT_TESTKIT_UNQUALIFIED_CLI" },
       );
