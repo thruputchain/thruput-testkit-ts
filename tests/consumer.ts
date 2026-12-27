@@ -7,7 +7,7 @@ import {
   mainnet,
   type ContractCall,
 } from "@thruputchain/client";
-import { ERC20 } from "@thruputchain/client/contracts";
+import { ERC20, Token } from "@thruputchain/client/contracts";
 import { NATIVE_TOKEN_ADDRESS } from "@thruputchain/protocol";
 import {
   withScenario,
@@ -97,7 +97,7 @@ async function checkTypes() {
     // @ts-expect-error A void return cannot become a bigint.
     const invalidResult: bigint = typedResults.values[1];
     const consistent = await scenario.view(
-      ERC20.v0_1.getBalanceOf.viewRequest({
+      Token.v0_1.getBalanceOf.viewRequest({
         address: NATIVE_TOKEN_ADDRESS,
         args: { addr: actor.account.address },
       }),

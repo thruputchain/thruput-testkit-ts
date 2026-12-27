@@ -6,7 +6,7 @@ import {
   gasAmount,
   localnet,
 } from "@thruputchain/client";
-import { ERC20 } from "@thruputchain/client/contracts";
+import { ERC20, Token } from "@thruputchain/client/contracts";
 import { NATIVE_TOKEN_ADDRESS } from "@thruputchain/protocol";
 import { withScenario } from "@thruputchain/testkit";
 
@@ -41,17 +41,17 @@ export async function transfer() {
       await bob.fund({ timeoutMs: 30_000 });
       // Reads wait for state that includes the scenario's confirmed funding.
       // A direct wallet write is outside the scenario, so pass its height.
-      const balance = async (minStateBlockHeight = 0n) =>
+      const balance = async (binding, minStateBlockHeight = 0n) =>
         (
           await scenario.view(
-            ERC20.v0_1.getBalanceOf.viewRequest({
+            binding.v0_1.getBalanceOf.viewRequest({
               address: NATIVE_TOKEN_ADDRESS,
               args: { addr: bob.account.address },
             }),
             { minStateBlockHeight },
           )
         ).value;
-      const before = await balance();
+      const before = await balance(ERC20);
       // The actor's SDK wallet still saves evidence through the scenario hook.
       const result = await alice.wallet.executeCallsAndWait(
         {
@@ -67,7 +67,12 @@ export async function transfer() {
         { timeoutMs: 30_000, signal: scenario.signal },
       );
       assert.equal(result.values.length, 1);
-      assert.equal(await balance(result.receipt.blockHeight), before + 1_000n);
+      for (const binding of [ERC20, Token]) {
+        assert.equal(
+          await balance(binding, result.receipt.blockHeight),
+          before + 1_000n,
+        );
+      }
       assert.equal(signed.length, 1);
       assert.equal(signed[0].actor, "alice");
       assert.deepEqual(
