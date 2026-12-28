@@ -1,6 +1,6 @@
 {
   "name": "@thruputchain/testkit",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Thruput application scenarios for Node.js tests and scripts",
   "type": "module",
   "license": "Apache-2.0",
@@ -54,10 +54,10 @@
     "format:check": "prettier --check ."
   },
   "peerDependencies": {
-    "@thruputchain/client": "^0.33.0"
+    "@thruputchain/client": "^0.34.0"
   },
   "devDependencies": {
-    "@thruputchain/client": "0.33.0",
+    "@thruputchain/client": "0.34.0",
     "@thruputchain/contract-spec": "0.23.0",
     "@thruputchain/protocol": "0.23.0",
     "@types/node": "25.9.1",

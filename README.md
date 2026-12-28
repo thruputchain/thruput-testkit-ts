@@ -28,15 +28,15 @@ npm run build
 npm run example:transfer
 ```
 
-Managed local nodes require Linux, `ps` from procps, and Thruput CLI **0.50.0-rc.1** or newer on PATH:
+Managed local nodes require Linux, `ps` from procps, and Thruput CLI **0.50.0-rc.4** or newer on PATH:
 
 ```sh
-cargo install thruput@0.50.0-rc.1 --locked
+cargo install thruput@0.50.0-rc.4 --locked
 ```
 
-Testkit is qualified with CLI 0.50.0-rc.1, devnode 0.1.38-rc.4, and wire format 14.9. Each CLI runs only its own compatible devnode, so testkit uses the devnode that your CLI selects. A newer CLI, or another devnode, runs with a Node.js warning (`THRUPUT_TESTKIT_UNQUALIFIED_CLI`). An older CLI, or a node with another wire-format major version, is rejected. `scenario.local.runtime` reports the versions in use.
+Testkit is qualified with CLI 0.50.0-rc.4, devnode 0.1.38-rc.6, and wire format 14.12. Each CLI runs only its own compatible devnode, so testkit uses the devnode that your CLI selects. A newer CLI, or another devnode, runs with a Node.js warning (`THRUPUT_TESTKIT_UNQUALIFIED_CLI`). An older CLI, or a node with another wire-format major version, is rejected. `scenario.local.runtime` reports the versions in use.
 
-The devnode reserves its RAM database at startup: 15 GiB by default with devnode 0.1.38-rc.4. On a smaller machine, such as a GitHub `ubuntu-latest` runner (7 GiB), set `ramDatabaseBytes`, for example `2 ** 30` for 1 GiB, which is enough for most test workflows.
+The devnode reserves its RAM database at startup: 15 GiB by default with devnode 0.1.38-rc.6. On a smaller machine, such as a GitHub `ubuntu-latest` runner (7 GiB), set `ramDatabaseBytes`, for example `2 ** 30` for 1 GiB, which is enough for most test workflows.
 
 The CLI downloads its devnode once into its normal toolchain cache, so the first startup requires download access. Each node otherwise uses its own private configuration and data directory. The devnode needs native runtime libraries. The tested Linux runtime includes glibc, libstdc++, libgcc, libatomic, jemalloc, Snappy, zlib, bzip2, LZ4, Zstandard, OpenSSL 3, and Brotli. Connecting to an existing network does not require a local CLI or devnode.
 
