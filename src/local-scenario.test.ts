@@ -18,8 +18,8 @@ vi.mock("./scenario.js", () => ({
     actor: (name: string) => ({ account: options.accounts[name] }),
     client: {
       getVersionInfo: async () => ({
-        implementation: "0.50.0-rc.1",
-        wireFormat: "14.9.0",
+        implementation: "0.50.0-rc.4",
+        wireFormat: "14.12.0",
       }),
     },
     close: async () => {},
@@ -36,8 +36,8 @@ afterEach(async () => {
 
 async function config(
   mode = "ready",
-  version = "0.50.0-rc.1",
-  devnode = "0.1.38-rc.4",
+  version = "0.50.0-rc.4",
+  devnode = "0.1.38-rc.6",
 ) {
   const cli = join(root, `cli-${mode}`);
   await writeFile(
