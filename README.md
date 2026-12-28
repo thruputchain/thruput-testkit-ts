@@ -15,10 +15,10 @@ Requires Node.js 22.12 or later. Development uses Node 24.
 Install it as a development dependency:
 
 ```sh
-npm install --save-dev @thruputchain/testkit
+npm install --save-dev @thruputchain/testkit@0.7
 ```
 
-`@thruputchain/client` 0.30 is a peer dependency. Testkit uses your project's client, so your app and testkit share one SDK copy. If your project does not have the client yet, install it: `npm install @thruputchain/client@0.30`.
+Testkit requires `@thruputchain/client` 0.34.x as a peer dependency. Your app and Testkit share one SDK copy. To install the client, run `npm install @thruputchain/client@0.34`.
 
 To run the examples from this checkout:
 
@@ -82,7 +82,7 @@ await withLocalScenario(
 );
 ```
 
-This example also needs `@thruputchain/protocol@0.23.0`, the version that client 0.33 uses. Amounts are raw native-token units. Account storage consumes part of the initial allocation. Seeded accounts are repeatable test identities for disposable nodes.
+This example also needs `@thruputchain/protocol@0.23.0`, the version that client 0.34 uses. Amounts are raw native-token units. Account storage consumes part of the initial allocation. Seeded accounts are repeatable test identities for disposable nodes.
 
 Actors expose `deploy`, `call`, and `submit`, plus their ordinary SDK `wallet`. On networks with a faucet, `fund` requests funds once and records the request in the run report. `scenario.view` waits for state that includes preceding confirmed helper operations, including funding. Generated bindings retain their argument and result types.
 
